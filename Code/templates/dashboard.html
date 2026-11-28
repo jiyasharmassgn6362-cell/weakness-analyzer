@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - What Am I Weak At?{% endblock %}
+{% block content %}
+<h1>Your performance report</h1>
+{% if skipped %}<div class="notice warn">{{ skipped }} invalid row(s) in scores.csv were ignored.</div>{% endif %}
+
+{% if not has_data %}
+  <div class="panel empty">
+    <p>No data yet.</p>
+    <p><a class="button" href="{{ url_for('add_test') }}">Add your first test</a></p>
+  </div>
+{% else %}
+  <div class="cards">
+    <div class="card strong"><span class="num">{{ summary.strong|length }}</span><span class="lbl">Strong</span><span class="names">{{ summary.strong|join(', ') or 'None' }}</span></div>
+    <div class="card weak"><span class="num">{{ summary.weak|length }}</span><span class="lbl">Weak</span><span class="names">{{ summary.weak|join(', ') or 'None' }}</span></div>
+    <div class="card repeat"><span class="num">{{ summary.repeated|length }}</span><span class="lbl">Repeated weak</span><span class="names">{{ summary.repeated|join(', ') or 'None' }}</span></div>
+    <div class="card revise"><span class="num">{{ summary.revision|length }}</span><span class="lbl">Needs revision</span><span class="names">{{ summary.revision|join(', ') or 'None' }}</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>Topic ranking (strongest to weakest)</h2>
+    <table class="ranking">
+      <tr><th>Rank</th><th>Topic</th><th class="barcol">Average</th><th>Change</th><th>Weak in</th><th>Status</th></tr>
+      {% for t in ranked %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td class="name">{{ t.name }}</td>
+        <td class="barcol">
+          <div class="track">
+            <div class="fill {{ t.status()|lower }}" style="width: {{ t.average() }}%"></div>
+            <div class="mark" style="left: {{ weak_limit }}%"></div>
+            <div class="mark" style="left: {{ strong_limit }}%"></div>
+          </div>
+          <span class="value">{{ '%.1f'|format(t.average()) }}%</span>
+        </td>
+        <td class="{{ 'up' if t.change() > 0 else 'down' if t.change() < 0 else 'flat' }}">{{ '%+.1f'|format(t.change()) }}</td>
+        <td>{{ t.weak_count() }} of {{ t.percents()|length }}</td>
+        <td><span class="badge {{ t.status()|lower }}">{{ t.status() }}</span></td>
+      </tr>
+      {% endfor %}
+    </table>
+    <p class="hint">The two thin lines mark the weak limit ({{ weak_limit }}%) and the strong limit ({{ strong_limit }}%).</p>
+  </div>
+
+  <div class="two">
+    <div class="panel dark">
+      <h2>Revise first</h2>
+      {% if revise %}
+        <ol>
+        {% for t in revise %}
+          <li><strong>{{ t.name }}</strong> ({{ '%.1f'|format(t.average()) }}%)<br><span>{{ t.revision_reason() }}</span></li>
+        {% endfor %}
+        </ol>
+      {% else %}
+        <p>Great! No topic needs revision right now.</p>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h2>Since the first test</h2>
+      <p><strong class="up">Improved:</strong> {{ summary.improved|join(', ') or 'None' }}</p>
+      <p><strong class="down">Declined:</strong> {{ summary.declined|join(', ') or 'None' }}</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Test summary and key insights</h2>
+    <table class="plain">
+      <tr><th>Test</th><th>Overall %</th><th>Marks lost</th><th>Weakest topic</th></tr>
+      {% for test, overall, lost, weakest, percent in tests %}
+      <tr><td>{{ test }}</td><td>{{ '%.1f'|format(overall) }}</td><td>{{ '%g'|format(lost) }}</td><td>{{ weakest }} ({{ '%.1f'|format(percent) }}%)</td></tr>
+      {% endfor %}
+    </table>
+    <ol class="insights">
+      {% for note in notes %}<li>{{ note }}</li>{% endfor %}
+    </ol>
+  </div>
+{% endif %}
+{% endblock %}

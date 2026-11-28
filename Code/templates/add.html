@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Add test - What Am I Weak At?{% endblock %}
+{% block content %}
+<h1>Add a test</h1>
+{% if errors %}
+  <div class="notice error">
+    <strong>Please fix the following:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+{% endif %}
+<form method="post" class="panel">
+  <label class="field">Test name
+    <input type="text" name="test" value="{{ test }}" placeholder="Test 4" required>
+  </label>
+  <table class="plain" id="rows">
+    <tr><th>Topic</th><th>Marks obtained</th><th>Maximum marks</th></tr>
+    {% for topic, marks, max_marks in rows %}
+    <tr>
+      <td><input type="text" name="topic" value="{{ topic }}" placeholder="e.g. Probability"></td>
+      <td><input type="text" name="marks" value="{{ marks }}" inputmode="decimal"></td>
+      <td><input type="text" name="max_marks" value="{{ max_marks }}" inputmode="decimal"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p>
+    <button type="button" class="button light" onclick="addRow()">+ Add another topic</button>
+    <button type="submit" class="button">Save test</button>
+  </p>
+  <p class="hint">Leave unused rows empty. Marks must be between 0 and the maximum, and a topic can be entered only once per test.</p>
+</form>
+<script>
+  function addRow() {
+    var table = document.getElementById("rows");
+    var row = table.insertRow(-1);
+    row.innerHTML = '<td><input type="text" name="topic" placeholder="e.g. Probability"></td>' +
+                    '<td><input type="text" name="marks" inputmode="decimal"></td>' +
+                    '<td><input type="text" name="max_marks" inputmode="decimal"></td>';
+  }
+</script>
+{% endblock %}
