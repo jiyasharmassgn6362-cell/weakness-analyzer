@@ -184,6 +184,8 @@ class FileReport(Report):                   # inheritance: FileReport IS A Repor
 # ---------------------------------------------------------------
 def read_number(message):
     """Keep asking until the student types a valid finite number."""
+    # Exception recovery: float() raises ValueError for text such as "abc",
+    # which is caught, so the program prints a message and asks again.
     while True:
         try:
             value = float(input(message))
@@ -196,6 +198,8 @@ def read_number(message):
 
 def is_valid_marks(marks, max_marks):
     """Rule: max marks > 0 and 0 <= marks <= max marks."""
+    # Rejects nan and inf first, because comparisons with nan are always False.
+    # After that: max marks must be positive and marks must lie from 0 to max.
     if not (math.isfinite(marks) and math.isfinite(max_marks)):
         return False
     return max_marks > 0 and 0 <= marks <= max_marks
@@ -207,6 +211,9 @@ def is_valid_marks(marks, max_marks):
 def load_scores(file_name=FILE_NAME):
     """Read the CSV. Returns (list of Score objects, number of skipped rows).
     Broken rows are skipped instead of crashing the program."""
+    # Corrupt-file recovery: a missing file gives an empty list, a short or
+    # non-numeric row is skipped and counted, and an unreadable file prints
+    # a message instead of crashing the program.
     scores = []
     skipped = 0
     if not os.path.exists(file_name):
