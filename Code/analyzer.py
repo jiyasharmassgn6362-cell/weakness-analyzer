@@ -281,6 +281,8 @@ def test_names(scores):
 
 def test_summary(scores):
     """One row per test: (test, overall %, marks lost, weakest topic, its %)."""
+    # For each test: the overall percentage is the mean of its topic percentages,
+    # marks lost are added up, and the weakest topic is the one with the lowest %.
     rows = []
     for test in test_names(scores):
         group = [s for s in scores if s.test == test]
@@ -293,6 +295,9 @@ def test_summary(scores):
 
 def insights(scores):
     """Key insights found in the data, as a list of sentences."""
+    # Mark-loss concentration: finds the topic that lost the most marks and the
+    # share of all lost marks that the weak topics account for. Insights about
+    # change over time need at least two tests, so they are skipped otherwise.
     topics = build_topics(scores)
     rows = test_summary(scores)
     notes = []
